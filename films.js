@@ -54,7 +54,7 @@ const FILMS=[
   ]
  },
  {
-  "name": "Product films",
+  "name": "Tutorials",
   "films": [
    {
     "id": "one-day",
@@ -72,5 +72,9 @@ const FILMS=[
     "wide": true
    }
   ]
+ },
+ {
+  "name": "Motion graphic",
+  "films": []
  }
 ];
