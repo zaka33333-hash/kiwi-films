@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make a video smaller · Kiwi films</title>
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23053B2C'/%3E%3Cpath d='M12 9.5v13l11-6.5z' fill='%237DF2B0'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Inter Tight";src:url(a/inter-tight-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Inter Tight";src:url(a/inter-tight-latin-ext.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF}
+:root{--mint:#7df2b0;--fg:#f3f7f4;--dim:rgba(233,245,238,.76);--line:rgba(255,255,255,.12);--pad:clamp(18px,4.4vw,64px);font-family:"Inter Tight",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html,body{overflow-x:clip}
+body{background:#030b08;color:var(--fg);font-size:16px;line-height:1.45;min-height:100vh;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(60vw 50vh at 84% -8%,rgba(11,110,79,.55),transparent 70%),radial-gradient(50vw 54vh at 2% 18%,rgba(5,59,44,.8),transparent 72%)}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+header{display:flex;align-items:center;justify-content:space-between;padding:26px var(--pad)}
+header img{height:30px;display:block}
+header a{color:var(--dim);text-decoration:none;min-height:44px;display:flex;align-items:center}
+header a:hover{color:var(--fg)}
+main{padding:clamp(16px,4vh,48px) var(--pad) 90px;max-width:1240px}
+h1{font-size:clamp(36px,5.6vw,72px);line-height:1;letter-spacing:-.055em;font-weight:600;text-wrap:balance}
+.lead{color:var(--dim);font-size:clamp(17px,1.5vw,20px);max-width:56ch;margin:18px 0 30px;text-wrap:pretty}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.pick label{position:relative;cursor:pointer}
+.pick input{position:absolute;opacity:0;inset:0}
+.pick span{display:flex;align-items:center;min-height:44px;padding:0 17px;border-radius:999px;color:var(--dim);font-weight:500;box-shadow:inset 0 0 0 1px var(--line)}
+.pick input:checked+span{background:var(--mint);color:#04140d;font-weight:600;box-shadow:none}
+.pick input:focus-visible+span{outline:2px solid var(--mint);outline-offset:3px}
+.drop{display:grid;place-items:center;align-content:center;gap:16px;width:100%;min-height:clamp(210px,30vh,300px);padding:26px;text-align:center;border-radius:28px;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03) 60%);box-shadow:inset 0 0 0 1px var(--line),0 30px 70px -40px #000;transition:background .2s,box-shadow .2s}
+.drop.over,.drop:hover{background:linear-gradient(160deg,rgba(125,242,176,.17),rgba(255,255,255,.04) 60%);box-shadow:inset 0 0 0 1.5px rgba(125,242,176,.6)}
+.drop b{font-size:22px;letter-spacing:-.03em;font-weight:600}
+.drop small{font-size:16px;color:var(--dim)}
+.drop svg,.btn svg{width:26px;height:26px;fill:currentColor;flex:none}
+.drop i{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:var(--mint);color:#04140d}
+.job{display:grid;grid-template-columns:250px minmax(0,1fr);gap:34px;margin-top:22px;padding:22px;border-radius:28px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px var(--line)}
+.view[hidden]+.say{grid-column:1/-1}
+.view{position:relative;border-radius:18px;overflow:hidden;background:#04150f;aspect-ratio:9/16;align-self:start;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.view em{position:absolute;left:10px;top:10px;font-style:normal;font-size:14px;font-weight:600;padding:5px 11px;border-radius:999px;background:rgba(3,20,14,.84)}
+.view button{position:absolute;left:10px;right:10px;bottom:10px;min-height:44px;border-radius:13px;background:rgba(3,20,14,.86);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);font-weight:500}
+.say{display:grid;gap:18px;align-content:start;min-width:0}
+.say h2{font-size:26px;letter-spacing:-.04em;font-weight:600;line-height:1.1;overflow-wrap:anywhere}
+.big{font-size:clamp(30px,3.6vw,46px);letter-spacing:-.05em;line-height:1;font-weight:600;font-variant-numeric:tabular-nums}
+.big s{text-decoration:none;color:var(--dim);font-weight:500}
+.say p{color:var(--dim);max-width:60ch;text-wrap:pretty}
+.line{height:8px;border-radius:8px;background:rgba(255,255,255,.12);overflow:hidden}
+.line i{display:block;height:100%;width:0;border-radius:8px;background:var(--mint);transition:width .25s}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border-radius:14px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px var(--line);font-weight:500;text-decoration:none;color:inherit}
+.btn:hover{background:rgba(255,255,255,.17)}
+.btn.main{background:var(--mint);color:#04140d;font-weight:600;box-shadow:none}
+.name{display:grid;gap:7px;color:var(--dim);max-width:420px}
+.name input{min-height:48px;padding:0 15px;border:0;border-radius:13px;background:rgba(0,0,0,.3);box-shadow:inset 0 0 0 1px var(--line);color:var(--fg);outline:0}
+.name input:focus{box-shadow:inset 0 0 0 1.5px var(--mint)}
+details{border-top:1px solid var(--line);padding-top:16px}
+summary{cursor:pointer;font-weight:500;min-height:28px}
+ol{display:grid;gap:14px;padding:14px 0 0 22px;color:var(--dim)}
+ol a{color:var(--mint)}
+pre{margin-top:10px;padding:14px 16px;border-radius:13px;background:rgba(0,0,0,.34);color:var(--fg);font:14px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+@media (max-width:760px){.job{grid-template-columns:1fr;gap:20px;padding:16px;border-radius:24px}.view{width:min(100%,250px)}.say h2{font-size:23px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><a href="./"><img src="a/kiwi.svg" alt="Kiwi films"></a><a href="./">All films</a></header>
+<main>
+<h1>Make a video smaller</h1>
+<p class="lead">Drop your film here and get a copy that fits on the page. The sound stays exactly the same, and you can check the picture against the original. Your video never leaves your computer.</p>
+<div class="pick" role="radiogroup" aria-label="Size">
+<label><input type="radio" name="size" value="24900000" checked><span>Under 25 MB, for the GitHub website</span></label>
+<label><input type="radio" name="size" value="95000000"><span>Under 95 MB, for GitHub Desktop</span></label>
+</div>
+<button class="drop" id="drop"><i><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-320v-326L336-542l-56-58 200-200 200 200-56 58-104-104v326h-80ZM240-160q-33 0-56.500-23.500T160-240v-120h80v120h480v-120h80v120q0 33-23.500 56.500T720-160H240Z"/></svg></i><b>Drop videos here, or click to choose</b><small>MP4 or MOV, one or several</small></button>
+<input type="file" id="files" accept="video/mp4,video/quicktime,.mp4,.mov,.m4v" multiple hidden>
+<div id="jobs" aria-live="polite"></div>
+</main>
+<noscript>This page needs JavaScript.</noscript>
+<script src="compress.js"></script>
+<script src="compress-page.js"></script>
+</body>
+</html>

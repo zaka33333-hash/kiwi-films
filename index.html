@@ -49,13 +49,14 @@ dialog video{display:block;max-width:100%;height:auto;max-height:calc(100dvh - 1
 .btn{min-height:44px;padding:0 17px;border-radius:13px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px var(--line);font-weight:500;display:inline-flex;align-items:center;text-decoration:none;color:inherit}
 .btn:hover{background:rgba(255,255,255,.17)}
 .btn.main{background:var(--mint);color:#04140d;font-weight:600;box-shadow:none}
+.more{margin-top:56px}
 @media (max-width:560px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{border-radius:18px}.info{padding:12px 13px 15px}.info b{font-size:16px}.info i{font-size:14px}.play{width:38px;height:38px;left:11px;bottom:11px}.len{right:12px;bottom:18px;font-size:14px}h2{margin-top:40px}dialog video{max-height:calc(100dvh - 150px)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header><img src="a/kiwi.svg" alt="Kiwi"><a href="https://kiwi-os.com">kiwi-os.com</a></header>
-<main><h1>Kiwi films</h1><div id="list"></div></main>
+<main><h1>Kiwi films</h1><div id="list"></div><p class="more"><a class="btn" href="compress.html">Make a video smaller</a></p></main>
 <dialog id="room" aria-label="Film"></dialog>
 <noscript>This page needs JavaScript to play the films.</noscript>
 <script src="films.js"></script>
