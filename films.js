@@ -70,6 +70,13 @@ const FILMS=[
     "version": "version 1",
     "length": 59,
     "wide": true
+   },
+   {
+    "id": "orderpro-guide",
+    "title": "OrderPro small guide on how it works",
+    "state": "OrderPro",
+    "version": "version 1",
+    "length": 54
    }
   ]
  },
@@ -105,27 +112,6 @@ const FILMS=[
     "length": 33
    },
    {
-    "id": "orderpro-guide",
-    "title": "OrderPro small guide on how it works",
-    "state": "OrderPro",
-    "version": "version 1",
-    "length": 54
-   },
-   {
-    "id": "table-to-plate",
-    "title": "POV: Your Order Goes From the Table to the Plate",
-    "state": "OrderPro",
-    "version": "version 1",
-    "length": 50
-   },
-   {
-    "id": "kolchi-f-blassa-wa7da",
-    "title": "Kolchi f blassa wa7da (Kiwi in One Go)",
-    "state": "General",
-    "version": "version 1",
-    "length": 70
-   },
-   {
     "id": "une-caisse-facile",
     "title": "Une caisse facile",
     "state": "POS & Menu",
@@ -144,6 +130,30 @@ const FILMS=[
     "title": "Où est votre argent ?",
     "state": "Reporting & Analytics",
     "version": "final",
+    "length": 70
+   }
+  ]
+ },
+ {
+  "name": "POV videos",
+  "films": [
+   {
+    "id": "table-to-plate",
+    "title": "POV: Your Order Goes From the Table to the Plate",
+    "state": "OrderPro",
+    "version": "version 1",
+    "length": 50
+   }
+  ]
+ },
+ {
+  "name": "Visual Explainers",
+  "films": [
+   {
+    "id": "kolchi-f-blassa-wa7da",
+    "title": "Kolchi f blassa wa7da (Kiwi in One Go)",
+    "state": "General",
+    "version": "version 1",
     "length": 70
    }
   ]
