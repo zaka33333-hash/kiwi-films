@@ -143,31 +143,37 @@ const Shrink = (() => {
   // ---- the picture, encoded again
 
   const pause = () => new Promise((r) => setTimeout(r, 4));
-  async function encoderFor(w, h, fps, bitrate) {
+  // rate is { bitrate } or { q }: with q every scene gets the bytes it needs, instead of an even share
+  async function encoderFor(w, h, fps, rate) {
     for (const c of ['avc1.640028', 'avc1.64002a', 'avc1.640033', 'avc1.4d0028', 'avc1.4d002a', 'avc1.42002a']) for (const hw of ['prefer-hardware', 'no-preference']) {
-      const conf = { codec: c, width: w, height: h, bitrate: Math.round(bitrate), framerate: fps, bitrateMode: 'variable', latencyMode: 'quality', hardwareAcceleration: hw, avc: { format: 'avc' } };
+      const conf = { codec: c, width: w, height: h, framerate: fps, ...(rate.q ? { bitrateMode: 'quantizer' } : { bitrateMode: 'variable', bitrate: Math.round(rate.bitrate) }), latencyMode: 'quality', hardwareAcceleration: hw, avc: { format: 'avc' } };
       if ((await VideoEncoder.isConfigSupported(conf).catch(() => ({}))).supported) return conf;
     }
     throw new Sorry('This browser cannot make MP4 videos. Open the page in Chrome or Edge on a computer.');
   }
 
-  async function pass(src, w, h, fps, bitrate, tick, stop) {
+  async function pass(src, w, h, fps, rate, tick, stop, room = Infinity) {
     const v = src.video, dconf = { codec: v.codec, codedWidth: v.w, codedHeight: v.h, ...(v.info ? { description: v.info } : {}) };
     if (!(await VideoDecoder.isConfigSupported(dconf).catch(() => ({}))).supported) throw new Sorry('This browser cannot read this film. Open the page in Chrome or Edge, or export the film as MP4 (H.264).');
-    const out = { w, h, data: [], keys: [], ticks: [] }, when = new Map(); let bad = null, n = 0, lastKey = -1e9;
+    const out = { w, h, data: [], keys: [], ticks: [] }, when = new Map(); let bad = null, n = 0, lastKey = -1e9, spent = 0, carry = .5;
     const canvas = w === v.w && h === v.h ? null : new OffscreenCanvas(w, h), pen = canvas && canvas.getContext('2d', { alpha: false });
     if (pen) { pen.imageSmoothingEnabled = true; pen.imageSmoothingQuality = 'high'; }
     const enc = new VideoEncoder({ error: (e) => { bad = e; }, output: (c, meta) => {
       if (meta && meta.decoderConfig) { if (meta.decoderConfig.description) out.info = new Uint8Array(ArrayBuffer.isView(meta.decoderConfig.description) ? meta.decoderConfig.description.buffer.slice(meta.decoderConfig.description.byteOffset, meta.decoderConfig.description.byteOffset + meta.decoderConfig.description.byteLength) : meta.decoderConfig.description); out.color = meta.decoderConfig.colorSpace; }
-      const b = new Uint8Array(c.byteLength); c.copyTo(b); out.data.push(b); if (c.type === 'key') out.keys.push(out.data.length); out.ticks.push(when.get(c.timestamp));
+      const b = new Uint8Array(c.byteLength); c.copyTo(b); out.data.push(b); spent += b.length; if (c.type === 'key') out.keys.push(out.data.length); out.ticks.push(when.get(c.timestamp));
     } });
-    enc.configure(await encoderFor(w, h, fps, bitrate));
+    enc.configure(await encoderFor(w, h, fps, rate));
     const dec = new VideoDecoder({ error: (e) => { bad = e; }, output: (f) => {
       try {
         if (bad || f.timestamp < 0) return;
         let g = f; if (pen) { pen.drawImage(f, 0, 0, w, h); g = new VideoFrame(canvas, { timestamp: f.timestamp }); }
         const key = f.timestamp - lastKey >= 4e6; if (key) lastKey = f.timestamp;
-        enc.encode(g, { keyFrame: key }); if (g !== f) g.close();
+        const how = { keyFrame: key };
+        if (rate.q) { // whole steps only, so q = 27.4 means four frames in ten at 28 and the rest at 27
+          let q = Math.floor(rate.q); carry += rate.q - q; if (carry >= 1) { carry--; q++; }
+          how.avc = { quantizer: Math.max(10, Math.min(51, key ? q - 3 : q)) };
+        }
+        enc.encode(g, how); if (g !== f) g.close();
         n++; if (n % 15 === 0) tick(n / v.count);
       } catch (e) { bad = e; } finally { f.close(); }
     } });
@@ -179,6 +185,7 @@ const Shrink = (() => {
       if (p < from || p + z > to) { from = p; to = Math.min(src.file.size, p + Math.max(z, 8 << 20)); buf = new Uint8Array(await src.file.slice(from, to).arrayBuffer()); }
       const ticks = v.show[i] - v.skip, us = Math.round(ticks / v.scale * 1e6); when.set(us, ticks);
       dec.decode(new EncodedVideoChunk({ type: v.key[i] ? 'key' : 'delta', timestamp: us, data: buf.subarray(p - from, p - from + z) }));
+      if (spent > room) { dec.close(); enc.close(); return { over: spent / ((i + 1) / v.count) }; }
       while (!bad && (dec.decodeQueueSize > 12 || enc.encodeQueueSize > 12)) await pause();
     }
     if (!bad) await dec.flush().catch((e) => { bad = bad || e; });
@@ -213,10 +220,24 @@ const Shrink = (() => {
     const sound = src.audio ? src.audio.size.reduce((a, b) => a + b, 0) : 0, room = limit * .985 - sound - v.count * 16 - (src.audio ? src.audio.count * 12 : 0) - 4000;
     if (room < v.length * 60e3 / 8) throw new Sorry('This film is too long to fit in that size. Pick the bigger size, or cut the film in two.');
     const best = room * 8 / v.length, { w, h } = shape(v, fps, best);
-    let ask = best, good = null;
-    for (let i = 0; i < 4; i++) {
-      const pic = await pass(src, w, h, fps, ask, (x) => tick(x, i + 1), stop), got = pic.data.reduce((a, b) => a + b.length, 0);
-      if (got <= room && (!good || got > good.got)) good = { pic, got };
+    let good = null;
+    const keep = (pic) => { const got = pic.data ? pic.data.reduce((a, b) => a + b.length, 0) : pic.over; if (pic.data && got <= room && (!good || got > good.got)) good = { pic, got }; return got; };
+    const even = await encoderFor(w, h, fps, { q: 28 }).then(() => true, () => false);
+    if (even) {
+      // six steps of q double or halve the size, more or less: learn the real slope from the last two tries
+      let q = 27, slope = 6, last = null;
+      for (let i = 0; i < 5; i++) {
+        const got = keep(await pass(src, w, h, fps, { q }, (x) => tick(x, i + 1), stop, room * 1.02));
+        if (good && good.got > room * .96) break;
+        if (last && Math.abs(last.q - q) > .3 && got !== last.got) slope = Math.max(3, Math.min(12, (q - last.q) / Math.log2(last.got / got)));
+        last = { q, got };
+        const next = Math.max(14, Math.min(48, q + slope * Math.log2(got / (room * .98))));
+        if (Math.abs(next - q) < .05) break;
+        q = next;
+      }
+    }
+    if (!good) for (let i = 0, ask = best; i < 4; i++) {
+      const got = keep(await pass(src, w, h, fps, { bitrate: ask }, (x) => tick(x, i + 1), stop));
       if (good && (good.got > room * .93 || i > 1)) break; // close enough to the limit: more would not be visible
       ask *= Math.min(1.6, room * (got > room ? .955 : .97) / got);
     }
