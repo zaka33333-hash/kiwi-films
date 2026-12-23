@@ -75,6 +75,89 @@ const FILMS=[
  },
  {
   "name": "Motion graphic",
-  "films": []
+  "films": [
+   {
+    "id": "managing-a-business",
+    "title": "Managing a business has never been this easy",
+    "state": "General",
+    "version": "version 7",
+    "length": 35
+   },
+   {
+    "id": "see-your-customer",
+    "title": "The Sale Shouldn't Be the Last Time You See Your Customer",
+    "state": "Loyalty and Marketing",
+    "version": "version 1b",
+    "length": 39
+   },
+   {
+    "id": "du-client-a-la-cuisine",
+    "title": "OrderPro, du client à la cuisine",
+    "state": "OrderPro",
+    "version": "version 5",
+    "length": 34
+   },
+   {
+    "id": "managing-a-business-fr",
+    "title": "Managing a Business Has Never Been This Easy (French)",
+    "state": "General",
+    "version": "version 1",
+    "length": 33
+   },
+   {
+    "id": "orderpro-guide",
+    "title": "OrderPro small guide on how it works",
+    "state": "OrderPro",
+    "version": "version 1",
+    "length": 54
+   },
+   {
+    "id": "table-to-plate",
+    "title": "POV: Your Order Goes From the Table to the Plate",
+    "state": "OrderPro",
+    "version": "version 1",
+    "length": 50
+   },
+   {
+    "id": "kolchi-f-blassa-wa7da",
+    "title": "Kolchi f blassa wa7da (Kiwi in One Go)",
+    "state": "General",
+    "version": "version 1",
+    "length": 70
+   },
+   {
+    "id": "une-caisse-facile",
+    "title": "Une caisse facile",
+    "state": "POS & Menu",
+    "version": "version 2",
+    "length": 41
+   },
+   {
+    "id": "tenir-une-boutique",
+    "title": "Tenir une boutique, c'est facile",
+    "state": "General",
+    "version": "version 1",
+    "length": 35
+   },
+   {
+    "id": "ou-est-votre-argent",
+    "title": "Où est votre argent ?",
+    "state": "Reporting & Analytics",
+    "version": "final",
+    "length": 70
+   }
+  ]
+ },
+ {
+  "name": "Kiwi-Commerce",
+  "films": [
+   {
+    "id": "votre-vitrine",
+    "title": "Votre vitrine, à portée de pouce",
+    "state": "General",
+    "version": "final",
+    "length": 40
+   }
+  ]
  }
 ];
