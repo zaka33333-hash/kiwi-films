@@ -131,6 +131,13 @@ const FILMS=[
     "state": "Reporting & Analytics",
     "version": "final",
     "length": 70
+   },
+   {
+    "id": "ten-slices",
+    "title": "Ten slices (who eats your pizza)",
+    "state": "In progress",
+    "version": "rough, 29 December",
+    "length": 76
    }
   ]
  },
