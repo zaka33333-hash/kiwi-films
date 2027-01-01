@@ -146,6 +146,21 @@ const FILMS=[
     "version": "version 8, rough",
     "length": 53,
     "wide": true
+   },
+   {
+    "id": "kiwi-tiroir",
+    "title": "Tout votre commerce, une seule caisse",
+    "state": "General",
+    "version": "final",
+    "length": 26
+   },
+   {
+    "id": "aldi",
+    "title": "The billionaire who looked broke (Aldi)",
+    "state": "Final",
+    "version": "final, 30 December",
+    "length": 88,
+    "wide": true
    }
   ]
  },
