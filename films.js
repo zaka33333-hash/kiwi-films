@@ -215,5 +215,24 @@ const FILMS=[
     "length": 28
    }
   ]
+ },
+ {
+  "name": "To be edited",
+  "films": [
+   {
+    "id": "boutique-stock",
+    "title": "Adding a product in the boutique",
+    "state": "To be edited",
+    "version": "raw",
+    "length": 32
+   },
+   {
+    "id": "founder-talk",
+    "title": "Kiwi founder talk",
+    "state": "To be edited",
+    "version": "raw",
+    "length": 70
+   }
+  ]
  }
 ];
