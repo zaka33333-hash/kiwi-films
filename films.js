@@ -143,8 +143,8 @@ const FILMS=[
     "id": "kiwi-ai",
     "title": "Et si votre boutique répondait ?",
     "state": "Kiwi AI",
-    "version": "version 4",
-    "length": 46,
+    "version": "version 8, rough",
+    "length": 53,
     "wide": true
    }
   ]
